@@ -2,67 +2,109 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Live water level of the college water tank">
 <title>College Water Tank</title>
 <style>
-  :root { --bg:#070e1a; --card:#0f1f33; --border:#1c3a5c; --cyan:#22d3ee; --blue:#0ea5e9;
-          --ok:#34d399; --warn:#fbbf24; --off:#f87171; --txt:#eaf4fb; --muted:#7f9bb8; }
+  :root {
+    --bg:#070e1a; --card:#0f1f33; --border:#1c3a5c; --cyan:#22d3ee; --blue:#0ea5e9;
+    --ok:#34d399; --warn:#fbbf24; --off:#f87171; --txt:#eaf4fb; --muted:#7f9bb8;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; padding:18px; background:radial-gradient(circle at top, #0d2440, var(--bg) 60%);
-         color:var(--txt); font-family:-apple-system,Segoe UI,Roboto,sans-serif; display:flex; justify-content:center; }
-  .wrap { width:100%; max-width:460px; display:flex; flex-direction:column; gap:14px; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:18px;
-          box-shadow:0 12px 28px rgba(0,0,0,.35); }
-  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-  h1 { font-size:1.25rem; margin:0; letter-spacing:.2px; }
+  html, body { margin:0; min-height:100%; }
+  body {
+    padding:16px;
+    padding-top:calc(16px + env(safe-area-inset-top, 0px));
+    padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+    background:radial-gradient(circle at top, #0d2440, var(--bg) 60%) fixed;
+    color:var(--txt);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap {
+    width:100%; max-width:1100px; margin:0 auto;
+    display:grid; gap:14px;
+    grid-template-columns:1fr;
+  }
+  .card {
+    background:var(--card); border:1px solid var(--border); border-radius:18px;
+    padding:18px; box-shadow:0 12px 28px rgba(0,0,0,.35);
+  }
+  .header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  h1 { font-size:1.3rem; margin:0; letter-spacing:.2px; }
   .loc { color:var(--muted); font-size:.85rem; margin-top:4px; }
-  .pill { font-size:.72rem; font-weight:700; padding:5px 11px; border-radius:99px;
-          background:#133253; color:var(--ok); white-space:nowrap; }
+  .pill {
+    font-size:.72rem; font-weight:700; padding:6px 12px; border-radius:99px;
+    background:#133253; color:var(--ok); white-space:nowrap;
+  }
   .pill.off { color:var(--off); }
-  .alert { display:none; border:1px solid var(--warn); background:rgba(251,191,36,.1);
-           color:var(--warn); border-radius:12px; padding:10px 14px; font-size:.88rem; font-weight:600; text-align:center; }
+
+  .alert {
+    display:none; grid-column:1 / -1;
+    border:1px solid var(--warn); background:rgba(251,191,36,.1); color:var(--warn);
+    border-radius:12px; padding:10px 14px; font-size:.9rem; font-weight:600; text-align:center;
+  }
   .alert.show { display:block; }
+
   .hero { display:grid; grid-template-columns:140px 1fr; gap:18px; align-items:center; }
-  .tank { position:relative; height:210px; border:3px solid #2d6a95; border-radius:16px 16px 22px 22px;
-          background:#071726; overflow:hidden; }
-  .water { position:absolute; bottom:0; width:100%; height:0; background:linear-gradient(180deg,var(--cyan),var(--blue));
-           transition:height .8s ease; }
-  .pct { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-         font-size:1.8rem; font-weight:800; text-shadow:0 2px 8px #000; }
+  .tank {
+    position:relative; height:210px; border:3px solid #2d6a95;
+    border-radius:16px 16px 22px 22px; background:#071726; overflow:hidden;
+  }
+  .water {
+    position:absolute; bottom:0; width:100%; height:0;
+    background:linear-gradient(180deg, var(--cyan), var(--blue));
+    transition:height .8s ease;
+  }
+  .pct {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:1.9rem; font-weight:800; text-shadow:0 2px 8px #000;
+  }
   .stats { display:flex; flex-direction:column; gap:12px; }
-  .metric { background:#0b1c30; border:1px solid #163a5a; border-radius:12px; padding:10px 12px; }
+  .metric { background:#0b1c30; border:1px solid #163a5a; border-radius:12px; padding:12px 14px; }
   .lbl { font-size:.68rem; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); }
-  .val { font-size:1.15rem; font-weight:700; margin-top:2px; }
-  .sub { font-size:.74rem; color:var(--muted); margin-top:2px; }
-  .badge { display:inline-block; padding:3px 9px; border-radius:8px; font-size:.8rem; font-weight:700; }
+  .val { font-size:1.15rem; font-weight:700; margin-top:4px; }
+  .sub { font-size:.76rem; color:var(--muted); margin-top:4px; }
+  .badge {
+    display:inline-block; margin-top:4px; padding:3px 10px; border-radius:8px;
+    font-size:.8rem; font-weight:700;
+  }
   .b-open { background:rgba(52,211,153,.14); color:var(--ok); border:1px solid var(--ok); }
   .b-closed { background:rgba(248,113,113,.12); color:var(--off); border:1px solid var(--off); }
+
   .chart-title { display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin-bottom:8px; }
-  svg { width:100%; height:120px; display:block; background:#071726; border-radius:10px; }
+  svg {
+    width:100%; height:130px; display:block; background:#071726; border-radius:10px;
+  }
   .axis { display:flex; justify-content:space-between; font-size:.7rem; color:var(--muted); margin-top:6px; }
-  .ctrl-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-  .mode-row { display:flex; gap:8px; margin-bottom:12px; }
-  .mode-btn { flex:1; background:#071726; border:1px solid var(--border); color:var(--muted);
-              padding:9px; font-size:.78rem; border-radius:9px; font-weight:700; cursor:pointer; }
-  .mode-btn.act { background:var(--blue); color:#fff; border-color:var(--blue); }
-  .ctrl-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .ctrl-btn { border:none; border-radius:12px; padding:13px; font-size:.9rem; font-weight:700;
-              color:#fff; cursor:pointer; }
-  .ctrl-btn.open { background:linear-gradient(135deg,#10b981,#0d8f66); }
-  .ctrl-btn.close { background:linear-gradient(135deg,#f43f5e,#be123c); }
-  .ctrl-btn:disabled { opacity:.4; cursor:not-allowed; }
-  .hint { font-size:.75rem; color:var(--muted); text-align:center; margin-top:10px; }
   .note { font-size:.75rem; color:var(--muted); text-align:center; }
-  @media (max-width:380px) { .hero { grid-template-columns:1fr; justify-items:center; } .stats { width:100%; } }
+
+  /* Desktop / laptop: two columns, larger tank and chart */
+  @media (min-width: 900px) {
+    body { padding:28px; }
+    .wrap { grid-template-columns:1fr 1fr; gap:20px; }
+    .header, .alert, .note { grid-column:1 / -1; }
+    .hero { grid-template-columns:200px 1fr; gap:28px; }
+    .tank { height:260px; }
+    .pct { font-size:2.4rem; }
+    .val { font-size:1.4rem; }
+    svg { height:220px; }
+    h1 { font-size:1.6rem; }
+  }
+
+  /* Small phones */
+  @media (max-width: 380px) {
+    .hero { grid-template-columns:1fr; justify-items:center; }
+    .stats { width:100%; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <div class="card top">
+  <div class="card header">
     <div>
       <h1>College Water Tank</h1>
-      <div class="loc" id="loc">--</div>
+      <div class="loc" id="loc">Locating tank...</div>
     </div>
     <div class="pill off" id="conn">OFFLINE</div>
   </div>
@@ -96,34 +138,10 @@
     <div class="axis"><span id="axisStart">--</span><span id="axisEnd">--</span></div>
   </div>
 
-  <div class="card">
-    <div class="ctrl-head"><span class="lbl">Manual Control</span></div>
-    <div class="mode-row">
-      <button id="mAuto" class="mode-btn" onclick="sendCommand('auto')">AUTO</button>
-      <button id="mManual" class="mode-btn" onclick="sendCommand('close')">MANUAL</button>
-    </div>
-    <div class="ctrl-row">
-      <button id="btnOpen" class="ctrl-btn open" onclick="sendCommand('open')">OPEN VALVE</button>
-      <button id="btnClose" class="ctrl-btn close" onclick="sendCommand('close')">CLOSE VALVE</button>
-    </div>
-    <div class="hint">Commands reach the Arduino within a few seconds.</div>
-  </div>
-
   <div class="note">Readings update automatically.</div>
 </div>
 
 <script>
-async function sendCommand(mode) {
-  try {
-    await fetch('/api/command', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode })
-    });
-    refreshStatus();
-  } catch (e) {}
-}
-
 function setLive(online) {
   const c = document.getElementById('conn');
   c.textContent = online ? 'LIVE' : 'OFFLINE';
@@ -132,7 +150,9 @@ function setLive(online) {
 
 async function refreshStatus() {
   try {
-    const d = await (await fetch('/api/status', { cache: 'no-store' })).json();
+    const res = await fetch('/api/status', { cache: 'no-store' });
+    if (!res.ok) throw new Error('bad status');
+    const d = await res.json();
     setLive(d.online);
 
     if (typeof d.pct === 'number') {
@@ -149,28 +169,32 @@ async function refreshStatus() {
 
     document.getElementById('mode').textContent = 'Mode: ' + (d.mode || '--');
     document.getElementById('sensor').textContent = d.valid ? 'Sensor: OK' : 'Sensor: fault';
-    document.getElementById('age').textContent = d.ageSec != null ? d.ageSec + 's ago' : '--';
-
-    const isAuto = d.commandMode === 'auto';
-    document.getElementById('mAuto').classList.toggle('act', isAuto);
-    document.getElementById('mManual').classList.toggle('act', !isAuto);
-    document.getElementById('btnOpen').disabled = isAuto;
-    document.getElementById('btnClose').disabled = isAuto;
+    document.getElementById('age').textContent = d.ageSec != null ? timeAgo(d.ageSec) : '--';
   } catch (e) {
     setLive(false);
   }
 }
 
+function timeAgo(sec) {
+  if (sec < 60) return sec + 's ago';
+  if (sec < 3600) return Math.floor(sec / 60) + 'm ago';
+  return Math.floor(sec / 3600) + 'h ago';
+}
+
 async function refreshChart() {
   try {
-    const h = await (await fetch('/api/history', { cache: 'no-store' })).json();
+    const res = await fetch('/api/history', { cache: 'no-store' });
+    if (!res.ok) throw new Error('bad status');
+    const h = await res.json();
     const svg = document.getElementById('chart');
     const grid = '<line x1="0" y1="60" x2="320" y2="60" stroke="#173b5c" stroke-dasharray="4 4"/>';
+
     if (h.length < 2) {
       svg.innerHTML = grid;
       document.getElementById('range').textContent = 'Collecting data...';
       return;
     }
+
     const t0 = h[0].t, t1 = h[h.length - 1].t;
     const span = Math.max(t1 - t0, 1);
     const pts = h.map(p => {
@@ -178,11 +202,13 @@ async function refreshChart() {
       const y = 120 - (p.pct / 100) * 120;
       return x.toFixed(1) + ',' + y.toFixed(1);
     });
+
     svg.innerHTML = grid +
       '<polyline fill="none" stroke="#22d3ee" stroke-width="2.5" points="' + pts.join(' ') + '"/>';
     document.getElementById('range').textContent = h.length + ' readings';
-    document.getElementById('axisStart').textContent = new Date(t0).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    document.getElementById('axisEnd').textContent = new Date(t1).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const fmt = { hour: '2-digit', minute: '2-digit' };
+    document.getElementById('axisStart').textContent = new Date(t0).toLocaleTimeString([], fmt);
+    document.getElementById('axisEnd').textContent = new Date(t1).toLocaleTimeString([], fmt);
   } catch (e) {}
 }
 
