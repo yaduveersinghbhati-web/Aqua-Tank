@@ -13,8 +13,12 @@ const history = [];
 const HISTORY_MAX = 720;
 const HISTORY_GAP_MS = 60000;
 
+function isDevice(req) {
+  return !!DEVICE_KEY && req.get('x-device-key') === DEVICE_KEY;
+}
+
 app.post('/api/device-status', (req, res) => {
-  if (!DEVICE_KEY || req.get('x-device-key') !== DEVICE_KEY) return res.sendStatus(403);
+  if (!isDevice(req)) return res.sendStatus(403);
   const b = req.body || {};
   const pct = Math.max(0, Math.min(100, Number(b.pct) || 0));
 
@@ -37,12 +41,15 @@ app.post('/api/device-status', (req, res) => {
 });
 
 app.get('/api/command', (req, res) => {
-  if (!DEVICE_KEY || req.get('x-device-key') !== DEVICE_KEY) return res.sendStatus(403);
+  if (!isDevice(req)) return res.sendStatus(403);
   res.set('Cache-Control', 'no-store');
   res.json(command);
 });
 
+// Only the device (Arduino / your own tools holding DEVICE_KEY) can change the command.
+// The public page is read-only and never calls this.
 app.post('/api/command', (req, res) => {
+  if (!isDevice(req)) return res.sendStatus(403);
   const mode = String((req.body || {}).mode || '');
   if (!['auto', 'open', 'close'].includes(mode)) return res.sendStatus(400);
   command = { mode };
