@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>College Water Tank</title>
+<style>
+  body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#06131f;color:#e8f4fc;margin:0;padding:16px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+  .card{background:#0c2236;border:1px solid #173b5c;border-radius:16px;padding:18px}
+  .top{display:flex;justify-content:space-between;align-items:center}
+  h1{font-size:1.2rem;margin:0}
+  .loc{color:#88abc7;font-size:.85rem;margin-top:4px}
+  .pill{font-size:.72rem;font-weight:700;padding:5px 10px;border-radius:99px;background:#10324f;color:#10d68a}
+  .pill.off{color:#ff5c72}
+  .tank{position:relative;height:240px;width:180px;margin:0 auto;border:3px solid #2b648f;border-radius:14px 14px 20px 20px;background:#071726;overflow:hidden}
+  .water{position:absolute;bottom:0;width:100%;height:0;background:linear-gradient(180deg,#00d4ff,#0077be);transition:height .8s ease}
+  .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;text-shadow:0 2px 8px #000}
+  .row{display:flex;justify-content:space-between;margin-top:14px;font-size:.9rem;color:#88abc7}
+  .row b{color:#e8f4fc}
+  .note{font-size:.75rem;color:#88abc7;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card top">
+    <div>
+      <h1>College Water Tank</h1>
+      <div class="loc" id="loc">--</div>
+    </div>
+    <div class="pill off" id="conn">OFFLINE</div>
+  </div>
+
+  <div class="card">
+    <div class="tank">
+      <div class="water" id="w"></div>
+      <div class="pct" id="p">--%</div>
+    </div>
+    <div class="row"><span>Valve</span><b id="valve">--</b></div>
+    <div class="row"><span>Last update</span><b id="age">--</b></div>
+  </div>
+
+  <div class="note">Updates automatically every few seconds.</div>
+</div>
+
+<script>
+async function refresh() {
+  const c = document.getElementById('conn');
+  try {
+    const d = await (await fetch('/api/status', { cache: 'no-store' })).json();
+    c.textContent = d.online ? 'LIVE' : 'OFFLINE';
+    c.className = d.online ? 'pill' : 'pill off';
+
+    if (d.pct !== undefined && !isNaN(d.pct)) {
+      const p = Math.max(0, Math.min(100, d.pct));
+      document.getElementById('w').style.height = p + '%';
+      document.getElementById('p').textContent = p.toFixed(0) + '%';
+    }
+    if (d.loc) document.getElementById('loc').textContent = d.loc;
+    if (d.valve !== undefined) document.getElementById('valve').textContent = d.valve ? 'Filling' : 'Closed';
+    document.getElementById('age').textContent = d.ageSec != null ? d.ageSec + 's ago' : '--';
+  } catch (e) {
+    c.textContent = 'OFFLINE';
+    c.className = 'pill off';
+  }
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
