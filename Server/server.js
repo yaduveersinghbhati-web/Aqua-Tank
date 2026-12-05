@@ -1,7 +1,18 @@
 const express = require('express');
 const app = express();
-app.use(express.json());
-app.use(express.static('public'));
+
+app.disable('x-powered-by');
+app.use(express.json({ limit: '10kb' }));
+
+// Basic security headers
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'no-referrer');
+  res.set('X-Frame-Options', 'SAMEORIGIN');
+  next();
+});
+
+app.use(express.static('public', { maxAge: '5m' }));
 
 const DEVICE_KEY = process.env.DEVICE_KEY;
 
@@ -16,6 +27,8 @@ const HISTORY_GAP_MS = 60000;
 function isDevice(req) {
   return !!DEVICE_KEY && req.get('x-device-key') === DEVICE_KEY;
 }
+
+app.get('/healthz', (req, res) => res.send('ok'));
 
 app.post('/api/device-status', (req, res) => {
   if (!isDevice(req)) return res.sendStatus(403);
@@ -46,8 +59,7 @@ app.get('/api/command', (req, res) => {
   res.json(command);
 });
 
-// Only the device (Arduino / your own tools holding DEVICE_KEY) can change the command.
-// The public page is read-only and never calls this.
+// Only the device key holder can change the command; the public page is read-only.
 app.post('/api/command', (req, res) => {
   if (!isDevice(req)) return res.sendStatus(403);
   const mode = String((req.body || {}).mode || '');
