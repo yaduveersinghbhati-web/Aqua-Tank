@@ -193,6 +193,31 @@ function renderCards() {
   });
 }
 
+/* ---------------- water inlet ---------------- */
+// The inlet is on while at least one valve is open.
+// If the device sends an "inlet" boolean, that value is used instead.
+function inletStatus() {
+  const live = tanks.filter((t) => t.online && typeof t.pct === 'number');
+  if (!live.length) {
+    return { state: 'unknown', text: 'Unknown', sub: 'No live data from the tanks', tag: 'No data', cls: '' };
+  }
+  const on = live.some((t) => (typeof t.inlet === 'boolean' ? t.inlet : t.valve));
+  if (on) {
+    return { state: 'on', text: 'On', sub: 'Water is flowing in because at least one valve is open', tag: 'ON', cls: 'ok' };
+  }
+  return { state: 'off', text: 'Off', sub: 'Both valves are closed, so the water inlet is off', tag: 'OFF', cls: 'info' };
+}
+
+function renderInlet() {
+  const s = inletStatus();
+  $('inlet').dataset.state = s.state;
+  $('inletState').textContent = s.text;
+  $('inletSub').textContent = s.sub;
+  const tag = $('inletTag');
+  tag.textContent = s.tag;
+  tag.className = 'tag' + (s.cls ? ' ' + s.cls : '');
+}
+
 /* ---------------- alerts + summary ---------------- */
 function computeAlerts() {
   const out = [];
@@ -405,6 +430,7 @@ async function refreshStatus() {
     const alerts = computeAlerts();
     renderAlerts(alerts);
     renderSummary(alerts);
+    renderInlet();
   } catch (e) {
     setPill('off', 'OFFLINE');
     renderAlerts([{ lvl: 'bad', msg: 'Cannot reach the server. Retrying...' }]);
