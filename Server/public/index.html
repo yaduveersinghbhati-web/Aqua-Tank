@@ -91,6 +91,17 @@
   .stat .v { font-size:1.7rem; font-weight:800; letter-spacing:-.8px; margin-top:4px; line-height:1.15; }
   .stat .s { font-size:.78rem; color:var(--muted); margin-top:2px; }
 
+  /* Water inlet status */
+  .inlet { display:flex; align-items:center; gap:16px; margin-bottom:18px; padding:18px 22px; }
+  .inlet-ico { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; flex:none;
+               background:var(--surface-2); color:var(--muted); transition:background-color .3s, color .3s; }
+  .inlet-info { flex:1; min-width:0; }
+  .inlet-info .k { font-size:.68rem; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); font-weight:700; }
+  .inlet-info .v { font-size:1.2rem; font-weight:800; letter-spacing:-.3px; margin-top:2px; }
+  .inlet-info .s { font-size:.8rem; color:var(--muted); margin-top:2px; }
+  .inlet[data-state="on"] .inlet-ico { background:var(--ok-bg); color:var(--ok); }
+  .inlet[data-state="off"] .inlet-ico { background:var(--surface-2); color:var(--muted); }
+
   /* Alerts */
   .alerts { display:grid; gap:10px; margin-bottom:18px; }
   .alert { display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:14px; font-size:.9rem; font-weight:600; }
@@ -238,6 +249,21 @@
       <div class="stat"><div class="k">Average level</div><div class="v" id="sAvg">--</div><div class="s" id="sAvgSub">&nbsp;</div></div>
       <div class="stat"><div class="k">Valves open</div><div class="v" id="sValves">--</div><div class="s">Currently filling</div></div>
       <div class="stat"><div class="k">Active alerts</div><div class="v" id="sAlerts">--</div><div class="s" id="sAlertsSub">&nbsp;</div></div>
+    </div>
+
+    <div class="card inlet" id="inlet" data-state="unknown">
+      <div class="inlet-ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 12h16M12 4v16"/>
+          <circle cx="12" cy="12" r="8"/>
+        </svg>
+      </div>
+      <div class="inlet-info">
+        <div class="k">Water inlet</div>
+        <div class="v" id="inletState">--</div>
+        <div class="s" id="inletSub">On while at least one valve is open</div>
+      </div>
+      <span class="tag" id="inletTag">--</span>
     </div>
 
     <div class="alerts" id="alerts"></div>
