@@ -49,6 +49,7 @@ function record(id, b) {
     dist: Number.isFinite(dist) ? dist : null,
     valid: !!b.valid,
     valve: !!b.valve,
+    inlet: typeof b.inlet === 'boolean' ? b.inlet : null,
     mode: String(b.mode || '').slice(0, 10),
     loc: String(b.loc || '').slice(0, 64)
   };
