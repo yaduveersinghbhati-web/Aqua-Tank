@@ -49,6 +49,24 @@
     padding-bottom:env(safe-area-inset-bottom, 0px);
     transition:background-color .25s, color .25s;
   }
+
+  /* Background photo with a theme-aware overlay for readability */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(243,247,252,.88), rgba(243,247,252,.94)),
+      url("bg.jpg") center / cover no-repeat;
+  }
+  :root[data-theme="dark"] body::before {
+    background:
+      linear-gradient(180deg, rgba(6,15,28,.9), rgba(6,15,28,.96)),
+      url("bg.jpg") center / cover no-repeat;
+  }
+
   a { color:inherit; text-decoration:none; }
   .container { width:100%; max-width:1120px; margin:0 auto; padding:0 20px; }
 
