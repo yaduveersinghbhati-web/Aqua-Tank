@@ -3,219 +3,216 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Live water level of the college water tank">
-<title>College Water Tank</title>
+<meta name="description" content="Live water level monitoring for the college water tank.">
+<meta name="theme-color" content="#0b6bcb">
+<title>AquaTank | Campus Water Monitoring</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b6bcb' d='M12 2C12 2 5 10 5 15a7 7 0 0014 0c0-5-7-13-7-13z'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg:#070e1a; --card:#0f1f33; --border:#1c3a5c; --cyan:#22d3ee; --blue:#0ea5e9;
-    --ok:#34d399; --warn:#fbbf24; --off:#f87171; --txt:#eaf4fb; --muted:#7f9bb8;
+    --bg:#f4f8fc; --surface:#ffffff; --ink:#0b1f3a; --muted:#5b6b82; --border:#e1e9f3;
+    --brand:#0b6bcb; --brand-2:#06b6d4; --ok:#059669; --warn:#d97706; --bad:#dc2626;
+    --ok-bg:#d1fae5; --warn-bg:#fef3c7; --bad-bg:#fee2e2; --shadow:0 10px 30px rgba(11,31,58,.07);
+    --tank-bg:#eaf3fc; --tank-line:#b9d3ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#07111f; --surface:#0e1c30; --ink:#e8f1fb; --muted:#8aa0ba; --border:#1b3350;
+      --ok-bg:rgba(5,150,105,.18); --warn-bg:rgba(217,119,6,.18); --bad-bg:rgba(220,38,38,.18);
+      --shadow:0 10px 30px rgba(0,0,0,.35); --tank-bg:#0a1829; --tank-line:#27507c;
+    }
   }
   * { box-sizing:border-box; }
-  html, body { margin:0; min-height:100%; }
+  html { scroll-behavior:smooth; }
   body {
-    padding:16px;
-    padding-top:calc(16px + env(safe-area-inset-top, 0px));
-    padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px));
-    background:radial-gradient(circle at top, #0d2440, var(--bg) 60%) fixed;
-    color:var(--txt);
-    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+    padding-bottom:env(safe-area-inset-bottom, 0px);
   }
-  .wrap {
-    width:100%; max-width:1100px; margin:0 auto;
-    display:grid; gap:14px;
-    grid-template-columns:1fr;
-  }
-  .card {
-    background:var(--card); border:1px solid var(--border); border-radius:18px;
-    padding:18px; box-shadow:0 12px 28px rgba(0,0,0,.35);
-  }
-  .header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-  h1 { font-size:1.3rem; margin:0; letter-spacing:.2px; }
-  .loc { color:var(--muted); font-size:.85rem; margin-top:4px; }
-  .pill {
-    font-size:.72rem; font-weight:700; padding:6px 12px; border-radius:99px;
-    background:#133253; color:var(--ok); white-space:nowrap;
-  }
-  .pill.off { color:var(--off); }
+  a { color:inherit; text-decoration:none; }
+  .container { width:100%; max-width:1120px; margin:0 auto; padding:0 20px; }
 
-  .alert {
-    display:none; grid-column:1 / -1;
-    border:1px solid var(--warn); background:rgba(251,191,36,.1); color:var(--warn);
-    border-radius:12px; padding:10px 14px; font-size:.9rem; font-weight:600; text-align:center;
-  }
-  .alert.show { display:block; }
+  /* Navbar */
+  .nav { position:sticky; top:0; z-index:20; backdrop-filter:blur(12px);
+         background:color-mix(in srgb, var(--bg) 85%, transparent);
+         border-bottom:1px solid var(--border); padding-top:env(safe-area-inset-top, 0px); }
+  .nav-in { display:flex; align-items:center; justify-content:space-between; height:64px; gap:12px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.1rem; letter-spacing:-.2px; }
+  .logo-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+               background:linear-gradient(135deg,var(--brand),var(--brand-2)); }
+  .logo small { display:block; font-weight:500; font-size:.68rem; color:var(--muted); letter-spacing:.3px; margin-top:-3px; }
+  .links { display:flex; gap:26px; font-size:.9rem; color:var(--muted); font-weight:500; }
+  .links a:hover { color:var(--ink); }
+  .pill { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:99px;
+          font-size:.74rem; font-weight:700; letter-spacing:.4px; background:var(--bad-bg); color:var(--bad); }
+  .pill i { width:8px; height:8px; border-radius:50%; background:currentColor; }
+  .pill.live { background:var(--ok-bg); color:var(--ok); }
+  .pill.live i { animation:pulse 1.6s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(5,150,105,.5)} 100%{box-shadow:0 0 0 8px rgba(5,150,105,0)} }
 
-  .hero { display:grid; grid-template-columns:140px 1fr; gap:18px; align-items:center; }
-  .tank {
-    position:relative; height:210px; border:3px solid #2d6a95;
-    border-radius:16px 16px 22px 22px; background:#071726; overflow:hidden;
-  }
-  .water {
-    position:absolute; bottom:0; width:100%; height:0;
-    background:linear-gradient(180deg, var(--cyan), var(--blue));
-    transition:height .8s ease;
-  }
-  .pct {
-    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font-size:1.9rem; font-weight:800; text-shadow:0 2px 8px #000;
-  }
-  .stats { display:flex; flex-direction:column; gap:12px; }
-  .metric { background:#0b1c30; border:1px solid #163a5a; border-radius:12px; padding:12px 14px; }
-  .lbl { font-size:.68rem; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); }
-  .val { font-size:1.15rem; font-weight:700; margin-top:4px; }
-  .sub { font-size:.76rem; color:var(--muted); margin-top:4px; }
-  .badge {
-    display:inline-block; margin-top:4px; padding:3px 10px; border-radius:8px;
-    font-size:.8rem; font-weight:700;
-  }
-  .b-open { background:rgba(52,211,153,.14); color:var(--ok); border:1px solid var(--ok); }
-  .b-closed { background:rgba(248,113,113,.12); color:var(--off); border:1px solid var(--off); }
+  /* Hero */
+  .hero { padding:44px 0 26px; }
+  .eyebrow { color:var(--brand); font-weight:700; font-size:.78rem; letter-spacing:1.4px; text-transform:uppercase; }
+  h1 { font-size:clamp(1.9rem, 5vw, 3rem); line-height:1.1; letter-spacing:-1px; margin:10px 0 12px; max-width:700px; }
+  .lead { color:var(--muted); max-width:560px; font-size:1.05rem; margin:0; }
+  .loc { display:inline-flex; gap:6px; align-items:center; margin-top:16px; color:var(--muted); font-size:.9rem; }
 
-  .chart-title { display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin-bottom:8px; }
-  svg {
-    width:100%; height:130px; display:block; background:#071726; border-radius:10px;
-  }
-  .axis { display:flex; justify-content:space-between; font-size:.7rem; color:var(--muted); margin-top:6px; }
-  .note { font-size:.75rem; color:var(--muted); text-align:center; }
+  /* Banner */
+  .banner { display:none; margin:0 0 18px; padding:12px 16px; border-radius:12px; font-weight:600; font-size:.92rem; }
+  .banner.show { display:block; }
+  .banner.warn { background:var(--warn-bg); color:var(--warn); }
+  .banner.bad { background:var(--bad-bg); color:var(--bad); }
 
-  /* Desktop / laptop: two columns, larger tank and chart */
-  @media (min-width: 900px) {
-    body { padding:28px; }
-    .wrap { grid-template-columns:1fr 1fr; gap:20px; }
-    .header, .alert, .note { grid-column:1 / -1; }
-    .hero { grid-template-columns:200px 1fr; gap:28px; }
-    .tank { height:260px; }
-    .pct { font-size:2.4rem; }
-    .val { font-size:1.4rem; }
-    svg { height:220px; }
-    h1 { font-size:1.6rem; }
-  }
+  /* Cards */
+  .grid { display:grid; gap:18px; grid-template-columns:1fr; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:22px; box-shadow:var(--shadow); }
+  .card h2 { margin:0 0 4px; font-size:1rem; }
+  .card .desc { color:var(--muted); font-size:.85rem; margin:0 0 16px; }
 
-  /* Small phones */
-  @media (max-width: 380px) {
-    .hero { grid-template-columns:1fr; justify-items:center; }
-    .stats { width:100%; }
+  .overview { display:grid; gap:18px; grid-template-columns:1fr; }
+  .tank-card { display:flex; gap:24px; align-items:center; }
+  .tank { position:relative; width:150px; height:230px; flex:none; border:3px solid var(--tank-line);
+          border-radius:18px 18px 28px 28px; background:var(--tank-bg); overflow:hidden; }
+  .tank::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(to bottom, transparent 0 22.2%, var(--tank-line) 22.2% calc(22.2% + 1px)); opacity:.55; }
+  .water { position:absolute; left:0; right:0; bottom:0; height:0; overflow:hidden; transition:height 1s ease;
+           background:linear-gradient(180deg, var(--brand-2), var(--brand)); }
+  .water::before { content:""; position:absolute; left:50%; top:-20px; width:330px; height:330px; margin-left:-165px;
+                   border-radius:42%; background:rgba(255,255,255,.28); animation:spin 9s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .big { font-size:3.2rem; font-weight:800; letter-spacing:-2px; line-height:1; }
+  .big span { font-size:1.4rem; color:var(--muted); margin-left:2px; }
+  .tag { display:inline-block; margin-top:12px; padding:5px 12px; border-radius:99px; font-size:.78rem; font-weight:700; }
+  .tag.ok { background:var(--ok-bg); color:var(--ok); } .tag.warn { background:var(--warn-bg); color:var(--warn); }
+  .tag.bad { background:var(--bad-bg); color:var(--bad); }
+  .trend { margin-top:14px; color:var(--muted); font-size:.88rem; }
+
+  .kpis { display:grid; gap:14px; grid-template-columns:1fr 1fr; }
+  .kpi { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px; box-shadow:var(--shadow); }
+  .kpi .k { font-size:.7rem; text-transform:uppercase; letter-spacing:.9px; color:var(--muted); font-weight:700; }
+  .kpi .v { font-size:1.35rem; font-weight:800; margin-top:6px; letter-spacing:-.4px; }
+  .kpi .s { font-size:.78rem; color:var(--muted); margin-top:2px; }
+
+  /* Chart */
+  .chart-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:12px; }
+  .mini { display:flex; gap:20px; }
+  .mini div { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.7px; font-weight:700; }
+  .mini b { display:block; font-size:1.05rem; color:var(--ink); letter-spacing:0; text-transform:none; margin-top:2px; }
+  .chart-box { position:relative; }
+  #chart { width:100%; height:260px; display:block; touch-action:pan-y; }
+  .tip { position:absolute; pointer-events:none; opacity:0; transform:translate(-50%,-110%); transition:opacity .12s;
+         background:var(--ink); color:var(--bg); padding:6px 10px; border-radius:8px; font-size:.78rem; font-weight:600; white-space:nowrap; }
+  .empty { color:var(--muted); text-align:center; padding:80px 0; font-size:.9rem; }
+
+  /* About */
+  .section { padding:48px 0 8px; }
+  .section h2.t { font-size:1.6rem; letter-spacing:-.5px; margin:0 0 6px; }
+  .steps { display:grid; gap:18px; grid-template-columns:1fr; margin-top:22px; }
+  .step .n { width:36px; height:36px; border-radius:10px; display:grid; place-items:center; font-weight:800; color:#fff;
+             background:linear-gradient(135deg,var(--brand),var(--brand-2)); margin-bottom:12px; }
+  .step h3 { margin:0 0 4px; font-size:1rem; } .step p { margin:0; color:var(--muted); font-size:.9rem; }
+
+  footer { margin-top:56px; border-top:1px solid var(--border); padding:26px 0 34px; color:var(--muted); font-size:.85rem; }
+  .foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+
+  @media (min-width: 860px) {
+    .overview { grid-template-columns:1.15fr 1fr; }
+    .steps { grid-template-columns:repeat(3,1fr); }
+    .hero { padding:64px 0 34px; }
+  }
+  @media (max-width: 720px) { .links { display:none; } }
+  @media (max-width: 420px) {
+    .tank-card { flex-direction:column; text-align:center; }
+    .kpis { grid-template-columns:1fr 1fr; gap:10px; } .kpi { padding:14px; }
+    .mini { gap:14px; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <div class="card header">
-    <div>
-      <h1>College Water Tank</h1>
-      <div class="loc" id="loc">Locating tank...</div>
-    </div>
-    <div class="pill off" id="conn">OFFLINE</div>
+<header class="nav">
+  <div class="container nav-in">
+    <a href="#top" class="logo">
+      <span class="logo-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C12 2 5 10 5 15a7 7 0 0014 0c0-5-7-13-7-13z"/></svg>
+      </span>
+      <span>AquaTank<small>Campus Water Monitoring</small></span>
+    </a>
+    <nav class="links">
+      <a href="#overview">Overview</a>
+      <a href="#history">History</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <span class="pill" id="conn"><i></i><span id="connText">OFFLINE</span></span>
   </div>
+</header>
 
-  <div class="alert" id="alert">Low water level. Refill soon.</div>
-
-  <div class="card hero">
-    <div class="tank">
-      <div class="water" id="water"></div>
-      <div class="pct" id="pct">--%</div>
+<main id="top">
+  <section class="container hero">
+    <div class="eyebrow">Real-time monitoring</div>
+    <h1>Know your campus water level, at a glance.</h1>
+    <p class="lead">Live readings from the college water tank, updated every few seconds, so everyone can plan their day without guessing.</p>
+    <div class="loc">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z"/></svg>
+      <span id="loc">Locating tank...</span>
     </div>
-    <div class="stats">
-      <div class="metric">
-        <div class="lbl">Valve</div>
-        <div id="valveBadge" class="badge b-closed">CLOSED</div>
-        <div class="sub" id="mode">Mode: --</div>
+  </section>
+
+  <section class="container" id="overview">
+    <div class="banner" id="banner"></div>
+    <div class="overview">
+      <div class="card tank-card">
+        <div class="tank"><div class="water" id="water"></div></div>
+        <div>
+          <h2>Current water level</h2>
+          <div class="big"><b id="pct">--</b><span>%</span></div>
+          <span class="tag ok" id="status">Waiting for data</span>
+          <div class="trend" id="trend">Trend: --</div>
+        </div>
       </div>
-      <div class="metric">
-        <div class="lbl">Last update</div>
-        <div class="val" id="age">--</div>
-        <div class="sub" id="sensor">Sensor: --</div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="k">Inlet valve</div><div class="v" id="valve">--</div><div class="s" id="mode">Mode: --</div></div>
+        <div class="kpi"><div class="k">Last update</div><div class="v" id="age">--</div><div class="s" id="clock">&nbsp;</div></div>
+        <div class="kpi"><div class="k">Sensor</div><div class="v" id="sensor">--</div><div class="s">Ultrasonic level sensor</div></div>
+        <div class="kpi"><div class="k">Connection</div><div class="v" id="link">--</div><div class="s">Device to server</div></div>
       </div>
     </div>
+  </section>
+
+  <section class="container section" id="history" style="padding-top:18px">
+    <div class="card">
+      <div class="chart-head">
+        <div><h2>Level history</h2><p class="desc" style="margin:0">Recent readings, one point per minute.</p></div>
+        <div class="mini">
+          <div>Min<b id="min">--</b></div><div>Average<b id="avg">--</b></div><div>Max<b id="max">--</b></div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <svg id="chart"></svg>
+        <div class="tip" id="tip"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section" id="how">
+    <div class="eyebrow">How it works</div>
+    <h2 class="t">Simple, reliable and always on</h2>
+    <div class="steps">
+      <div class="step card"><div class="n">1</div><h3>Measure</h3><p>An ultrasonic sensor on top of the tank measures the distance to the water surface.</p></div>
+      <div class="step card"><div class="n">2</div><h3>Transmit</h3><p>An Arduino UNO R4 WiFi converts the distance into a percentage and sends it securely to our server.</p></div>
+      <div class="step card"><div class="n">3</div><h3>Display</h3><p>This page refreshes automatically on any phone or computer, with no app or login needed.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot">
+    <span>&copy; <span id="year"></span> AquaTank. College Water Monitoring Project.</span>
+    <span>Read-only public dashboard</span>
   </div>
+</footer>
 
-  <div class="card">
-    <div class="chart-title"><span>Level history</span><span id="range"></span></div>
-    <svg id="chart" viewBox="0 0 320 120" preserveAspectRatio="none">
-      <line x1="0" y1="60" x2="320" y2="60" stroke="#173b5c" stroke-dasharray="4 4"/>
-    </svg>
-    <div class="axis"><span id="axisStart">--</span><span id="axisEnd">--</span></div>
-  </div>
-
-  <div class="note">Readings update automatically.</div>
-</div>
-
-<script>
-function setLive(online) {
-  const c = document.getElementById('conn');
-  c.textContent = online ? 'LIVE' : 'OFFLINE';
-  c.className = online ? 'pill' : 'pill off';
-}
-
-async function refreshStatus() {
-  try {
-    const res = await fetch('/api/status', { cache: 'no-store' });
-    if (!res.ok) throw new Error('bad status');
-    const d = await res.json();
-    setLive(d.online);
-
-    if (typeof d.pct === 'number') {
-      const p = Math.max(0, Math.min(100, d.pct));
-      document.getElementById('water').style.height = p + '%';
-      document.getElementById('pct').textContent = p.toFixed(0) + '%';
-      document.getElementById('alert').classList.toggle('show', p < 20 && d.online);
-    }
-    if (d.loc) document.getElementById('loc').textContent = d.loc;
-
-    const vb = document.getElementById('valveBadge');
-    vb.textContent = d.valve ? 'OPEN (FILLING)' : 'CLOSED';
-    vb.className = 'badge ' + (d.valve ? 'b-open' : 'b-closed');
-
-    document.getElementById('mode').textContent = 'Mode: ' + (d.mode || '--');
-    document.getElementById('sensor').textContent = d.valid ? 'Sensor: OK' : 'Sensor: fault';
-    document.getElementById('age').textContent = d.ageSec != null ? timeAgo(d.ageSec) : '--';
-  } catch (e) {
-    setLive(false);
-  }
-}
-
-function timeAgo(sec) {
-  if (sec < 60) return sec + 's ago';
-  if (sec < 3600) return Math.floor(sec / 60) + 'm ago';
-  return Math.floor(sec / 3600) + 'h ago';
-}
-
-async function refreshChart() {
-  try {
-    const res = await fetch('/api/history', { cache: 'no-store' });
-    if (!res.ok) throw new Error('bad status');
-    const h = await res.json();
-    const svg = document.getElementById('chart');
-    const grid = '<line x1="0" y1="60" x2="320" y2="60" stroke="#173b5c" stroke-dasharray="4 4"/>';
-
-    if (h.length < 2) {
-      svg.innerHTML = grid;
-      document.getElementById('range').textContent = 'Collecting data...';
-      return;
-    }
-
-    const t0 = h[0].t, t1 = h[h.length - 1].t;
-    const span = Math.max(t1 - t0, 1);
-    const pts = h.map(p => {
-      const x = ((p.t - t0) / span) * 320;
-      const y = 120 - (p.pct / 100) * 120;
-      return x.toFixed(1) + ',' + y.toFixed(1);
-    });
-
-    svg.innerHTML = grid +
-      '<polyline fill="none" stroke="#22d3ee" stroke-width="2.5" points="' + pts.join(' ') + '"/>';
-    document.getElementById('range').textContent = h.length + ' readings';
-    const fmt = { hour: '2-digit', minute: '2-digit' };
-    document.getElementById('axisStart').textContent = new Date(t0).toLocaleTimeString([], fmt);
-    document.getElementById('axisEnd').textContent = new Date(t1).toLocaleTimeString([], fmt);
-  } catch (e) {}
-}
-
-refreshStatus();
-refreshChart();
-setInterval(refreshStatus, 3000);
-setInterval(refreshChart, 60000);
-</script>
+<script src="app.js"></script>
 </body>
 </html>
